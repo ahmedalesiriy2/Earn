@@ -215,6 +215,61 @@
       align-items: center;
     }
 
+    .managed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .managed-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .managed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .managed-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .badge-active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-paused {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .badge-finished {
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
     .btn {
       background: #273549;
       color: var(--text);
@@ -233,6 +288,7 @@
     .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn.success { background: var(--success); border-color: var(--success); color: #052e16; }
+    .btn.warning { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .btn.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
     input[type="text"], input[type="url"], input[type="number"], select, textarea {
@@ -314,6 +370,7 @@
     .status-approved { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .status-spent { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
     .status-topup { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .status-refund { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 
     .modal-backdrop {
       position: fixed;
@@ -425,7 +482,7 @@
     </section>
 
     <div class="main-grid">
-      <!-- العمود الأيمن: لوحة المهام وصفحات الإعلانات -->
+      <!-- العمود الأيمن: لوحة المهام + إدارة إعلانات المشتركين + السجل -->
       <div>
         <section class="panel">
           <div class="panel-head">
@@ -441,8 +498,16 @@
           <div class="task-list" id="tasksContainer"></div>
 
           <div class="notice-box">
-            ملاحظة: صفحات المشتركين تُضاف مقابل خصم نقاط من رصيدك المؤكد، ويمكنك كسب النقاط من المهام أو شحن حسابك مباشرة.
+            ملاحظة: الحد الأدنى لعدد الزوار لأي إعلان يضيفه المشترك هو <strong>10 زوار فما فوق</strong> (بتكلفة 10 نقاط لكل زائر)، ويمكنك إيقاف إعلانك أو حذفه واسترجاع نقاط الزيارات غير المستهلكة تلقائياً.
           </div>
+        </section>
+
+        <!-- إدارة إعلانات المشتركين -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🛠️ إدارة إعلانات المشتركين (إيقاف / حذف واسترجاع النقاط)</h2>
+          </div>
+          <div class="managed-list" id="managedAdsContainer"></div>
         </section>
 
         <!-- سجل النقاط والعمليات -->
@@ -517,21 +582,21 @@
           <div class="two-col">
             <div class="form-group">
               <label>مدة مشاهدة الزائر (ثانية)</label>
-              <select id="adDurationInput" onchange="updateAdCostPreview()">
+              <select id="adDurationInput">
                 <option value="10" selected>10 ثوانٍ (10 نقاط/زيارة)</option>
-                <option value="15">15 ثانية (15 نقطة/زيارة)</option>
-                <option value="20">20 ثانية (20 نقطة/زيارة)</option>
+                <option value="15">15 ثانية (10 نقاط/زيارة)</option>
+                <option value="20">20 ثانية (10 نقاط/زيارة)</option>
               </select>
             </div>
             <div class="form-group">
-              <label>عدد الزيارات المطلوبة</label>
-              <input type="number" id="adViewsInput" min="1" max="100" value="5" oninput="updateAdCostPreview()" />
+              <label>عدد الزوار (الحد الأدنى: 10)</label>
+              <input type="number" id="adViewsInput" min="10" max="500" value="10" oninput="updateAdCostPreview()" />
             </div>
           </div>
 
           <div class="cost-box">
-            <span>التكلفة الإجمالية للنشر:</span>
-            <strong id="adTotalCostLabel">50 نقطة</strong>
+            <span>التكلفة الإجمالية للنشر (10 نقاط / زائر):</span>
+            <strong id="adTotalCostLabel">100 نقطة</strong>
           </div>
 
           <button class="btn primary" style="width:100%;" onclick="publishSubscriberAdPage()">
@@ -636,9 +701,11 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "project4_tasks_ads_points_v1";
+    const STORAGE_KEY = "project4_tasks_ads_points_v5";
     const MIN_WITHDRAW_POINTS = 1000;
     const POINTS_PER_DOLLAR = 1000;
+    const AD_COST_PER_VIEW = 10;
+    const MIN_AD_VISITORS = 10;
 
     const SYSTEM_TASKS = [
       {
@@ -751,14 +818,14 @@
       showToast(`تم شحن +${pts} نقطة إلى رصيدك المؤكد`);
     }
 
-    function getAdCostPerView(durationSec) {
-      return Number(durationSec) || 10;
+    function getAdCostPerView() {
+      return AD_COST_PER_VIEW;
     }
 
     function updateAdCostPreview() {
-      const dur = Number(document.getElementById("adDurationInput").value) || 10;
-      const views = Math.max(1, Math.min(100, Number(document.getElementById("adViewsInput").value) || 1));
-      const total = getAdCostPerView(dur) * views;
+      const rawViews = Number(document.getElementById("adViewsInput").value);
+      const views = Math.max(MIN_AD_VISITORS, Math.min(500, isNaN(rawViews) ? MIN_AD_VISITORS : rawViews));
+      const total = getAdCostPerView() * views;
       document.getElementById("adTotalCostLabel").textContent = `${total} نقطة`;
     }
 
@@ -775,16 +842,25 @@
       const title = document.getElementById("adTitleInput").value.trim();
       const url = document.getElementById("adUrlInput").value.trim();
       const durationSec = Number(document.getElementById("adDurationInput").value) || 10;
-      const views = Math.max(1, Math.min(100, Number(document.getElementById("adViewsInput").value) || 1));
-      const totalCost = getAdCostPerView(durationSec) * views;
+      const rawViews = Math.floor(Number(document.getElementById("adViewsInput").value));
 
       if (title.length < 3) return showToast("أدخل عنواناً واضحاً للصفحة الإعلانية");
       if (!isValidHttpUrl(url)) return showToast("أدخل رابطاً صحيحاً يبدأ بـ https:// أو http://");
+      if (isNaN(rawViews) || rawViews < MIN_AD_VISITORS) {
+        document.getElementById("adViewsInput").value = String(MIN_AD_VISITORS);
+        updateAdCostPreview();
+        return showToast(`أقل عدد للزوار هو ${MIN_AD_VISITORS} زوار فما فوق`);
+      }
+
+      const views = Math.min(500, rawViews);
+      const costPerView = getAdCostPerView();
+      const totalCost = costPerView * views;
+
       if (state.confirmedPoints < totalCost) {
         return showToast(`نقاطك المؤكدة غير كافية (المطلوب ${totalCost} نقطة)`);
       }
 
-      const rewardPerVisitor = Math.max(5, Math.floor(getAdCostPerView(durationSec) * 0.7));
+      const rewardPerVisitor = 7;
       const newAd = {
         id: "user_ad_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         type: "user_ad",
@@ -794,8 +870,10 @@
         targetUrl: url,
         durationSec,
         points: rewardPerVisitor,
+        costPerView,
         remainingViews: views,
-        totalViews: views
+        totalViews: views,
+        paused: false
       };
 
       state.confirmedPoints -= totalCost;
@@ -804,7 +882,7 @@
         title: `نشر صفحة إعلانية: ${title}`,
         pointsDelta: -totalCost,
         status: "spent",
-        proof: `${views} زيارة / ${durationSec}ث`,
+        proof: `${views} زائر × 10 نقاط`,
         time: new Date().toLocaleTimeString("ar-IQ")
       });
 
@@ -812,23 +890,67 @@
       updateDashboard();
       document.getElementById("adTitleInput").value = "";
       document.getElementById("adUrlInput").value = "";
-      document.getElementById("adViewsInput").value = "5";
+      document.getElementById("adViewsInput").value = String(MIN_AD_VISITORS);
       updateAdCostPreview();
-      showToast(`تم نشر الصفحة الإعلانية وخصم ${totalCost} نقطة`);
+      showToast(`تم نشر الصفحة الإعلانية (${views} زوار) وخصم ${totalCost} نقطة`);
+    }
+
+    function togglePauseUserAd(adId) {
+      const ad = (state.userAds || []).find((a) => a.id === adId);
+      if (!ad || ad.remainingViews <= 0) return;
+
+      ad.paused = !ad.paused;
+      saveState();
+      updateDashboard();
+      showToast(ad.paused ? "تم إيقاف الإعلان مؤقتاً" : "تم إعادة تشغيل الإعلان");
+    }
+
+    function deleteAndRefundUserAd(adId) {
+      const idx = (state.userAds || []).findIndex((a) => a.id === adId);
+      if (idx === -1) return;
+
+      const ad = state.userAds[idx];
+      const costPerView = ad.costPerView || getAdCostPerView();
+      const refundPoints = Math.max(0, (ad.remainingViews || 0) * costPerView);
+
+      state.userAds.splice(idx, 1);
+
+      if (refundPoints > 0) {
+        state.confirmedPoints += refundPoints;
+        state.history.push({
+          title: `حذف إعلان واسترجاع نقاط: ${ad.title}`,
+          pointsDelta: refundPoints,
+          status: "refund",
+          proof: `${ad.remainingViews} زائر متبقٍ × 10 نقاط`,
+          time: new Date().toLocaleTimeString("ar-IQ")
+        });
+      }
+
+      saveState();
+      updateDashboard();
+      showToast(
+        refundPoints > 0
+          ? `تم حذف الإعلان واسترجاع +${refundPoints} نقطة للزوار غير المستهلكين`
+          : "تم حذف الإعلان (لا يوجد زوار متبقون للاسترجاع)"
+      );
+    }
+
+    function getActiveUserAds() {
+      return (state.userAds || []).filter((ad) => ad.remainingViews > 0 && !ad.paused);
     }
 
     function getAllAvailableTasks() {
-      const activeUserAds = (state.userAds || []).filter((ad) => ad.remainingViews > 0);
-      return [...activeUserAds, ...SYSTEM_TASKS];
+      return [...getActiveUserAds(), ...SYSTEM_TASKS];
     }
 
     function updateDashboard() {
-      const activeUserAds = (state.userAds || []).filter((ad) => ad.remainingViews > 0);
+      const activeUserAds = getActiveUserAds();
       document.getElementById("confirmedPoints").textContent = `${state.confirmedPoints} نقطة`;
       document.getElementById("pendingPoints").textContent = `${state.pendingPoints} نقطة`;
       document.getElementById("completedCount").textContent = String(state.completedCount);
       document.getElementById("activeUserAdsCount").textContent = String(activeUserAds.length);
       renderTasks();
+      renderManagedAds();
       renderHistory();
     }
 
@@ -858,7 +980,7 @@
                   ${alreadyDone ? "تمت الزيارة مسبقاً" : "زيارة الصفحة وبدء العد"}
                 </button>
                 <span style="font-size:0.8rem; color:var(--muted);">
-                  الزيارات المتبقية: ${task.remainingViews} / ${task.totalViews}
+                  الزوار المتبقون: ${task.remainingViews} / ${task.totalViews}
                 </span>
               </div>
             </div>
@@ -890,6 +1012,49 @@
       }).join("");
     }
 
+    function renderManagedAds() {
+      const container = document.getElementById("managedAdsContainer");
+      const ads = state.userAds || [];
+
+      if (!ads.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:16px;">لم تقم بإضافة أي صفحات إعلانية بعد.</div>`;
+        return;
+      }
+
+      container.innerHTML = ads.map((ad) => {
+        const costPerView = ad.costPerView || getAdCostPerView();
+        const refundablePoints = Math.max(0, (ad.remainingViews || 0) * costPerView);
+        const isFinished = ad.remainingViews <= 0;
+        const statusBadge = isFinished
+          ? `<span class="badge-finished">مكتمل الزوار</span>`
+          : (ad.paused
+              ? `<span class="badge-paused">متوقف مؤقتاً</span>`
+              : `<span class="badge-active">نشط</span>`);
+
+        return `
+          <div class="managed-card">
+            <div class="managed-top">
+              <strong>${escapeHtml(ad.title)}</strong>
+              ${statusBadge}
+            </div>
+            <div class="managed-meta">
+              الزوار المتبقون: <strong>${ad.remainingViews}</strong> / ${ad.totalViews}
+              — المدة: ${ad.durationSec}ث
+              — نقاط قابلة للاسترجاع عند الحذف: <strong>${refundablePoints} نقطة</strong>
+            </div>
+            <div class="task-actions">
+              <button class="btn warning sm" ${isFinished ? "disabled" : ""} onclick="togglePauseUserAd('${ad.id}')">
+                ${ad.paused ? "▶ تشغيل" : "⏸ إيقاف مؤقت"}
+              </button>
+              <button class="btn danger sm" onclick="deleteAndRefundUserAd('${ad.id}')">
+                🗑 حذف واسترجاع (${refundablePoints} نقطة)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderHistory() {
       const container = document.getElementById("historyContainer");
       if (!state.history.length) {
@@ -899,16 +1064,32 @@
 
       container.innerHTML = state.history.slice().reverse().map((item) => {
         const isSpent = item.pointsDelta < 0;
+        const isRefund = item.status === "refund";
         const isTopup = item.status === "topup";
         const isApproved = item.status === "approved";
-        const tagClass = isSpent
-          ? "status-spent"
-          : (isTopup ? "status-topup" : (isApproved ? "status-approved" : "status-pending"));
-        const tagLabel = isSpent
-          ? "مخصومة لنشر إعلان"
-          : (isTopup ? "شحن رصيد" : (isApproved ? "مؤكدة" : "قيد المراجعة"));
+
+        let tagClass = "status-pending";
+        let tagLabel = "قيد المراجعة";
+        let deltaColor = "#34d399";
+
+        if (isSpent) {
+          tagClass = "status-spent";
+          tagLabel = "مخصومة لنشر إعلان";
+          deltaColor = "#d8b4fe";
+        } else if (isRefund) {
+          tagClass = "status-refund";
+          tagLabel = "مسترجعة من حذف إعلان";
+          deltaColor = "#6ee7b7";
+        } else if (isTopup) {
+          tagClass = "status-topup";
+          tagLabel = "شحن رصيد";
+          deltaColor = "#93c5fd";
+        } else if (isApproved) {
+          tagClass = "status-approved";
+          tagLabel = "مؤكدة";
+        }
+
         const deltaText = item.pointsDelta > 0 ? `+${item.pointsDelta} نقطة` : `${item.pointsDelta} نقطة`;
-        const deltaColor = isSpent ? "#d8b4fe" : (isTopup ? "#93c5fd" : "#34d399");
 
         return `
           <div class="history-item">
@@ -997,7 +1178,7 @@
 
       if (activeTask.type === "user_ad") {
         const adObj = state.userAds.find((a) => a.id === activeTask.id);
-        if (!adObj || adObj.remainingViews <= 0) return;
+        if (!adObj || adObj.remainingViews <= 0 || adObj.paused) return;
         adObj.remainingViews -= 1;
         if (!state.completedUserAdIds.includes(adObj.id)) {
           state.completedUserAdIds.push(adObj.id);
@@ -1093,6 +1274,7 @@
       saveState();
       updateDashboard();
       updateTopupPricePreview();
+      document.getElementById("adViewsInput").value = String(MIN_AD_VISITORS);
       updateAdCostPreview();
       document.getElementById("withdrawOutputBox").style.display = "none";
       showToast("تمت إعادة ضبط بيانات الجلسة");
