@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة المهام والمكافآت — أداة ويب مستقلة</title>
+  <title>منصة المهام وصفحات الإعلانات — مشروع 4</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -64,7 +64,7 @@
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 18px auto 48px;
       padding: 0 16px;
     }
@@ -105,7 +105,7 @@
     }
 
     .stat-val {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -116,7 +116,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.38fr 1fr;
       gap: 18px;
       align-items: start;
     }
@@ -162,9 +162,7 @@
       transition: 0.15s ease;
     }
 
-    .task-card:hover {
-      border-color: #475569;
-    }
+    .task-card:hover { border-color: #475569; }
 
     .task-top {
       display: flex;
@@ -184,7 +182,7 @@
 
     .type-video { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
     .type-link { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .type-review { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .type-user-ad { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
 
     .reward-badge {
       background: rgba(16, 185, 129, 0.16);
@@ -193,7 +191,7 @@
       padding: 3px 10px;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-family: ui-monospace, monospace;
     }
 
@@ -207,6 +205,7 @@
       font-size: 0.88rem;
       color: var(--muted);
       margin: 0 0 12px;
+      word-break: break-word;
     }
 
     .task-actions {
@@ -236,7 +235,7 @@
     .btn.success { background: var(--success); border-color: var(--success); color: #052e16; }
     .btn.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
       width: 100%;
       background: var(--panel);
       color: var(--text);
@@ -257,11 +256,37 @@
 
     .form-group { margin-bottom: 10px; }
 
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pack-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cost-box {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #bfdbfe;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .history-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 320px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -287,8 +312,9 @@
 
     .status-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .status-approved { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .status-spent { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .status-topup { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -363,8 +389,8 @@
 <body>
   <header>
     <div class="brand">
-      <span>⚡ منصة المهام والمكافآت</span>
-      <span class="pill">مشروع 4 — نسخة MVP مستقلة</span>
+      <span>⚡ منصة المهام وصفحات الإعلانات</span>
+      <span class="pill">مشروع 4 — مستقل</span>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn sm" onclick="resetDemoData()">إعادة ضبط الجلسة</button>
@@ -372,67 +398,150 @@
   </header>
 
   <div class="container">
-    <!-- مساحة إعلانية علوية (728x90 أو متجاوب) -->
+    <!-- مساحة إعلانية علوية -->
     <div class="ad-slot" id="topAdSlot">
       <!-- ضع كود الإعلان العلوي هنا -->
       مساحة إعلانية علوية مهيأة (Banner 728×90 / Responsive)
     </div>
 
-    <!-- ملخص الأرصدة والإنجاز -->
+    <!-- ملخص النقاط والإنجاز -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">الرصيد المؤكد القابل للسحب</div>
-        <div class="stat-val green" id="confirmedBalance">$0.000</div>
+        <div class="stat-label">رصيد النقاط المؤكدة</div>
+        <div class="stat-val green" id="confirmedPoints">0 نقطة</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">رصيد قيد المراجعة والتحقق</div>
-        <div class="stat-val amber" id="pendingBalance">$0.000</div>
+        <div class="stat-label">نقاط قيد المراجعة</div>
+        <div class="stat-val amber" id="pendingPoints">0 نقطة</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">المهام المنجزة</div>
         <div class="stat-val blue" id="completedCount">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">الحد الأدنى للسحب</div>
-        <div class="stat-val" id="minWithdrawStat">$1.000</div>
+        <div class="stat-label">إعلانات المشتركين النشطة</div>
+        <div class="stat-val" id="activeUserAdsCount">0</div>
       </div>
     </section>
 
     <div class="main-grid">
-      <!-- العمود الأيمن: لوحة المهام المتاحة -->
+      <!-- العمود الأيمن: لوحة المهام وصفحات الإعلانات -->
       <div>
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">المهام المتاحة اليوم</h2>
+            <h2 class="panel-title">المهام وصفحات الإعلانات المتاحة</h2>
             <select id="categoryFilter" style="width:auto; padding:5px 10px;" onchange="renderTasks()">
-              <option value="all">جميع المهام</option>
+              <option value="all">الكل</option>
+              <option value="user_ad">صفحات المشتركين</option>
               <option value="video">فيديو إعلاني</option>
               <option value="link">روابط مختصرة</option>
-              <option value="review">تجربة ومراجعة</option>
             </select>
           </div>
 
           <div class="task-list" id="tasksContainer"></div>
 
           <div class="notice-box">
-            تنبيه تنظيمي: المهام التي تتطلب رمز تحقق أو إثباتاً تُضاف إلى <strong>الرصيد قيد المراجعة</strong> حتى مطابقة الإثبات، بينما يمكن ربط مهام الفيديو الإعلاني بـ SDK / Callback الشبكة الإعلانية.
+            ملاحظة: صفحات المشتركين تُضاف مقابل خصم نقاط من رصيدك المؤكد، ويمكنك كسب النقاط من المهام أو شحن حسابك مباشرة.
           </div>
         </section>
 
-        <!-- سجل المهام المنفذة -->
+        <!-- سجل النقاط والعمليات -->
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">سجل المهام والعمليات</h2>
+            <h2 class="panel-title">سجل النقاط والعمليات</h2>
           </div>
           <div class="history-list" id="historyContainer"></div>
         </section>
       </div>
 
-      <!-- العمود الأيسر: السحب ومساحة إعلان جانبية -->
+      <!-- العمود الأيسر: شحن الحساب + إضافة صفحة إعلانية + السحب + إعلان جانبي -->
       <div>
         <section class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">طلب سحب الأرباح</h2>
+            <h2 class="panel-title">💳 شحن رصيد الحساب بالنقاط</h2>
+          </div>
+
+          <div class="pack-row">
+            <button type="button" class="btn sm" onclick="selectTopupPack(100)">+100 نقطة</button>
+            <button type="button" class="btn sm" onclick="selectTopupPack(500)">+500 نقطة</button>
+            <button type="button" class="btn sm" onclick="selectTopupPack(1000)">+1000 نقطة</button>
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>عدد النقاط المطلوب شحنها</label>
+              <input type="number" id="topupPointsInput" min="50" max="50000" step="50" value="100" oninput="updateTopupPricePreview()" />
+            </div>
+            <div class="form-group">
+              <label>طريقة الشحن / الدفع</label>
+              <select id="topupMethodSelect">
+                <option value="زين كاش (ZainCash)">زين كاش (ZainCash)</option>
+                <option value="USDT (TRC20)">USDT (TRC20)</option>
+                <option value="ماستر كارد / كي كارد">ماستر كارد / كي كارد</option>
+                <option value="شحن تجريبي مباشر">شحن تجريبي مباشر</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>مرجع التحويل أو كود الشحن (اختياري في التجربة)</label>
+            <input type="text" id="topupRefInput" placeholder="أدخل رقم العملية أو اتركه فارغاً للتجربة..." />
+          </div>
+
+          <div class="cost-box">
+            <span>قيمة الشحن التقديرية ($1 = 1000 نقطة):</span>
+            <strong id="topupPriceLabel">$0.100</strong>
+          </div>
+
+          <!-- ضع هنا رابط بوابة دفع أو تعليمات الدفع الحقيقية عند الربط -->
+          <button class="btn primary" style="width:100%;" onclick="topUpAccountPoints()">
+            تأكيد شحن النقاط إلى الرصيد
+          </button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">➕ إضافة صفحة إعلانية مقابل نقاط</h2>
+          </div>
+
+          <div class="form-group">
+            <label>عنوان الصفحة أو الإعلان</label>
+            <input type="text" id="adTitleInput" placeholder="مثال: زيارة موقعي أو قناتي" />
+          </div>
+
+          <div class="form-group">
+            <label>رابط الصفحة الإعلانية (يجب أن يبدأ بـ https:// أو http://)</label>
+            <input type="url" id="adUrlInput" placeholder="https://example.com" dir="ltr" />
+          </div>
+
+          <div class="two-col">
+            <div class="form-group">
+              <label>مدة مشاهدة الزائر (ثانية)</label>
+              <select id="adDurationInput" onchange="updateAdCostPreview()">
+                <option value="10" selected>10 ثوانٍ (10 نقاط/زيارة)</option>
+                <option value="15">15 ثانية (15 نقطة/زيارة)</option>
+                <option value="20">20 ثانية (20 نقطة/زيارة)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>عدد الزيارات المطلوبة</label>
+              <input type="number" id="adViewsInput" min="1" max="100" value="5" oninput="updateAdCostPreview()" />
+            </div>
+          </div>
+
+          <div class="cost-box">
+            <span>التكلفة الإجمالية للنشر:</span>
+            <strong id="adTotalCostLabel">50 نقطة</strong>
+          </div>
+
+          <button class="btn primary" style="width:100%;" onclick="publishSubscriberAdPage()">
+            نشر الصفحة الإعلانية وخصم النقاط
+          </button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">طلب سحب النقاط</h2>
           </div>
 
           <div class="form-group">
@@ -456,7 +565,7 @@
           </div>
 
           <button class="btn success" style="width:100%;" onclick="createWithdrawRequest()">
-            تجهيز ونسخ طلب السحب
+            تجهيز ونسخ طلب السحب (الحد الأدنى: 1000 نقطة)
           </button>
 
           <div id="withdrawOutputBox" style="display:none; margin-top:12px;">
@@ -465,8 +574,8 @@
           </div>
         </section>
 
-        <!-- مساحة إعلانية جانبية (300x250) -->
-        <div class="ad-slot" id="sidebarAdSlot" style="min-height:220px; display:flex; align-items:center; justify-content:center;">
+        <!-- مساحة إعلانية جانبية -->
+        <div class="ad-slot" id="sidebarAdSlot" style="min-height:200px; display:flex; align-items:center; justify-content:center;">
           <!-- ضع كود الإعلان الجانبي هنا -->
           مساحة إعلانية جانبية مهيأة (300×250)
         </div>
@@ -474,7 +583,7 @@
     </div>
   </div>
 
-  <!-- نافذة تنفيذ المهمة (فيديو إعلاني / رابط مختصر / تحقق) -->
+  <!-- نافذة تنفيذ المهمة / زيارة صفحة المشترك -->
   <div class="modal-backdrop" id="taskModal">
     <div class="modal-box">
       <div class="panel-head" style="margin-bottom:8px;">
@@ -483,36 +592,42 @@
       </div>
       <p class="task-desc" id="modalTaskDesc"></p>
 
-      <!-- قسم مهمة الفيديو الإعلاني -->
-      <div id="videoTaskSection" style="display:none;">
+      <!-- قسم مهمة الفيديو الإعلاني أو صفحة المشترك -->
+      <div id="timedTaskSection" style="display:none;">
+        <div id="timedExternalLinkWrap" style="display:none; margin-bottom:10px;">
+          <a id="timedExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="display:inline-block; text-decoration:none;">
+            🔗 فتح الصفحة في تبويب جديد
+          </a>
+        </div>
+
         <div class="video-ad-player" id="rewardedVideoAdContainer">
-          <!-- ضع كود مشغل الإعلان الفيديو (VAST / SDK) هنا -->
+          <!-- ضع كود مشغل الإعلان الفيديو (VAST / SDK) هنا عند مهام الفيديو -->
           <div class="timer-circle" id="videoTimerBadge">الوقت المتبقي: 15 ثانية</div>
-          <div style="font-weight:700; margin-bottom:6px;">معاينة مشغل الإعلان الفيديو (Rewarded Ad Slot)</div>
+          <div style="font-weight:700; margin-bottom:6px;" id="timedBoxTitle">مشاهدة الصفحة / الإعلان</div>
           <div style="font-size:0.83rem; color:var(--muted);">
-            اترك هذه النافذة مفتوحة حتى ينتهي العد التنازلي لتفعيل زر تأكيد المشاهدة.
+            ابقَ هنا حتى ينتهي العد التنازلي لتفعيل زر تأكيد وإضافة النقاط.
           </div>
         </div>
-        <button class="btn primary" id="claimVideoBtn" style="width:100%;" disabled onclick="completeVideoTask()">
+        <button class="btn primary" id="claimTimedBtn" style="width:100%;" disabled onclick="completeTimedTask()">
           انتظر انتهاء العد التنازلي...
         </button>
       </div>
 
-      <!-- قسم مهمة الرابط المختصر أو المراجعة بإثبات -->
+      <!-- قسم مهمة الرابط المختصر برمز تحقق -->
       <div id="proofTaskSection" style="display:none;">
         <div style="margin-bottom:12px;">
           <a id="externalTaskLink" href="#" target="_blank" rel="noopener noreferrer" class="btn primary" style="display:inline-block; text-decoration:none;">
-            🔗 فتح رابط المهمة في نافذة جديدة
+            🔗 فتح الرابط المختصر في نافذة جديدة
           </a>
         </div>
 
         <div class="form-group">
-          <label id="proofInputLabel">رمز التحقق أو إجابة السؤال بعد إتمام المهمة</label>
+          <label id="proofInputLabel">رمز التحقق بعد إتمام تخطي الرابط</label>
           <input type="text" id="proofCodeInput" placeholder="أدخل رمز التأكيد الذي ظهر لك..." />
         </div>
 
         <button class="btn success" style="width:100%;" onclick="submitProofTask()">
-          إرسال الإثبات وتسجيل المكافأة
+          إرسال الإثبات وتسجيل النقاط
         </button>
       </div>
     </div>
@@ -521,18 +636,18 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "project4_tasks_mvp_state_v1";
-    const MIN_WITHDRAW = 1.0;
+    const STORAGE_KEY = "project4_tasks_ads_points_v1";
+    const MIN_WITHDRAW_POINTS = 1000;
+    const POINTS_PER_DOLLAR = 1000;
 
-    // قائمة المهام القابلة للتعديل بسهولة
-    const TASKS_DATA = [
+    const SYSTEM_TASKS = [
       {
         id: "task_video_1",
         type: "video",
         typeLabel: "فيديو إعلاني",
         title: "مشاهدة إعلان فيديو قصير (15 ثانية)",
-        desc: "شاهد الإعلان كاملاً داخل المشغل المخصص للحصول على مكافأة فورية في رصيدك.",
-        reward: 0.015,
+        desc: "شاهد الإعلان كاملاً داخل المشغل المخصص للحصول على نقاط في رصيدك.",
+        points: 15,
         durationSec: 15,
         dailyLimit: 5
       },
@@ -540,37 +655,39 @@
         id: "task_link_1",
         type: "link",
         typeLabel: "رابط مختصر",
-        title: "تخطي رابط مختصر وإدخال رمز الوصول",
-        desc: "افتح الرابط المختصر، تجاوز صفحات الانتظار حتى تصل للصفحة النهائية، ثم انسخ رمز التحقق الظاهر هناك.",
-        reward: 0.025,
+        title: "تخطي رابط مختصر #1 وإدخال رمز الوصول",
+        desc: "افتح الرابط المختصر، تجاوز صفحات الانتظار حتى النهاية، ثم أدخل رمز التحقق.",
+        points: 25,
         targetUrl: "https://example.com",
         proofLabel: "أدخل رمز التحقق الظاهر في نهاية الرابط:",
-        expectedHint: "أي رمز غير فارغ في النسخة التجريبية",
         dailyLimit: 3
       },
       {
-        id: "task_review_1",
-        type: "review",
-        typeLabel: "تجربة ومراجعة",
-        title: "تجربة أداة ترجمة الفيديوهات وإرسال ملاحظة",
-        desc: "افتح أداة ترجمة الفيديوهات، جرّب تحميل ملف أو سطر ترجمة، واكتب ملاحظة مختصرة حول تجربتك.",
-        reward: 0.050,
-        targetUrl: "../video/",
-        proofLabel: "اكتب ملاحظتك أو النتيجة التي ظهرت لك:",
-        dailyLimit: 1
+        id: "task_link_2",
+        type: "link",
+        typeLabel: "رابط مختصر",
+        title: "تخطي رابط مختصر #2 وإدخال رمز الوصول",
+        desc: "افتح الرابط المختصر الثاني وأكمل خطوات التخطي حتى النهاية ثم أدخل رمز التحقق.",
+        points: 30,
+        targetUrl: "https://example.com",
+        proofLabel: "أدخل رمز التحقق الظاهر في نهاية الرابط:",
+        dailyLimit: 3
       }
     ];
 
     let state = {
-      confirmed: 0,
-      pending: 0,
+      confirmedPoints: 100,
+      pendingPoints: 0,
+      completedCount: 0,
       history: [],
       dailyCounts: {},
+      userAds: [],
+      completedUserAdIds: [],
       lastDate: new Date().toISOString().slice(0, 10)
     };
 
     let activeTask = null;
-    let videoInterval = null;
+    let countdownInterval = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -601,11 +718,116 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    function selectTopupPack(pts) {
+      document.getElementById("topupPointsInput").value = String(pts);
+      updateTopupPricePreview();
+    }
+
+    function updateTopupPricePreview() {
+      const pts = Math.max(50, Math.min(50000, Number(document.getElementById("topupPointsInput").value) || 0));
+      const usd = pts / POINTS_PER_DOLLAR;
+      document.getElementById("topupPriceLabel").textContent = `$${usd.toFixed(3)}`;
+    }
+
+    function topUpAccountPoints() {
+      const pts = Math.max(50, Math.min(50000, Math.floor(Number(document.getElementById("topupPointsInput").value) || 0)));
+      const method = document.getElementById("topupMethodSelect").value;
+      const ref = document.getElementById("topupRefInput").value.trim() || "شحن مباشر";
+
+      if (pts < 50) return showToast("الحد الأدنى للشحن هو 50 نقطة");
+
+      state.confirmedPoints += pts;
+      state.history.push({
+        title: `شحن رصيد عبر ${method}`,
+        pointsDelta: pts,
+        status: "topup",
+        proof: `مرجع: ${ref}`,
+        time: new Date().toLocaleTimeString("ar-IQ")
+      });
+
+      saveState();
+      updateDashboard();
+      document.getElementById("topupRefInput").value = "";
+      showToast(`تم شحن +${pts} نقطة إلى رصيدك المؤكد`);
+    }
+
+    function getAdCostPerView(durationSec) {
+      return Number(durationSec) || 10;
+    }
+
+    function updateAdCostPreview() {
+      const dur = Number(document.getElementById("adDurationInput").value) || 10;
+      const views = Math.max(1, Math.min(100, Number(document.getElementById("adViewsInput").value) || 1));
+      const total = getAdCostPerView(dur) * views;
+      document.getElementById("adTotalCostLabel").textContent = `${total} نقطة`;
+    }
+
+    function isValidHttpUrl(str) {
+      try {
+        const u = new URL(String(str).trim());
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function publishSubscriberAdPage() {
+      const title = document.getElementById("adTitleInput").value.trim();
+      const url = document.getElementById("adUrlInput").value.trim();
+      const durationSec = Number(document.getElementById("adDurationInput").value) || 10;
+      const views = Math.max(1, Math.min(100, Number(document.getElementById("adViewsInput").value) || 1));
+      const totalCost = getAdCostPerView(durationSec) * views;
+
+      if (title.length < 3) return showToast("أدخل عنواناً واضحاً للصفحة الإعلانية");
+      if (!isValidHttpUrl(url)) return showToast("أدخل رابطاً صحيحاً يبدأ بـ https:// أو http://");
+      if (state.confirmedPoints < totalCost) {
+        return showToast(`نقاطك المؤكدة غير كافية (المطلوب ${totalCost} نقطة)`);
+      }
+
+      const rewardPerVisitor = Math.max(5, Math.floor(getAdCostPerView(durationSec) * 0.7));
+      const newAd = {
+        id: "user_ad_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "user_ad",
+        typeLabel: "صفحة مشترك",
+        title,
+        desc: `زيارة صفحة مشترك (${url}) لمدة ${durationSec} ثانية.`,
+        targetUrl: url,
+        durationSec,
+        points: rewardPerVisitor,
+        remainingViews: views,
+        totalViews: views
+      };
+
+      state.confirmedPoints -= totalCost;
+      state.userAds.unshift(newAd);
+      state.history.push({
+        title: `نشر صفحة إعلانية: ${title}`,
+        pointsDelta: -totalCost,
+        status: "spent",
+        proof: `${views} زيارة / ${durationSec}ث`,
+        time: new Date().toLocaleTimeString("ar-IQ")
+      });
+
+      saveState();
+      updateDashboard();
+      document.getElementById("adTitleInput").value = "";
+      document.getElementById("adUrlInput").value = "";
+      document.getElementById("adViewsInput").value = "5";
+      updateAdCostPreview();
+      showToast(`تم نشر الصفحة الإعلانية وخصم ${totalCost} نقطة`);
+    }
+
+    function getAllAvailableTasks() {
+      const activeUserAds = (state.userAds || []).filter((ad) => ad.remainingViews > 0);
+      return [...activeUserAds, ...SYSTEM_TASKS];
+    }
+
     function updateDashboard() {
-      document.getElementById("confirmedBalance").textContent = `$${state.confirmed.toFixed(3)}`;
-      document.getElementById("pendingBalance").textContent = `$${state.pending.toFixed(3)}`;
-      document.getElementById("completedCount").textContent = String(state.history.length);
-      document.getElementById("minWithdrawStat").textContent = `$${MIN_WITHDRAW.toFixed(3)}`;
+      const activeUserAds = (state.userAds || []).filter((ad) => ad.remainingViews > 0);
+      document.getElementById("confirmedPoints").textContent = `${state.confirmedPoints} نقطة`;
+      document.getElementById("pendingPoints").textContent = `${state.pendingPoints} نقطة`;
+      document.getElementById("completedCount").textContent = String(state.completedCount);
+      document.getElementById("activeUserAdsCount").textContent = String(activeUserAds.length);
       renderTasks();
       renderHistory();
     }
@@ -613,21 +835,45 @@
     function renderTasks() {
       const filter = document.getElementById("categoryFilter").value;
       const container = document.getElementById("tasksContainer");
+      const allTasks = getAllAvailableTasks().filter((t) => filter === "all" || t.type === filter);
 
-      const filtered = TASKS_DATA.filter((t) => filter === "all" || t.type === filter);
+      if (!allTasks.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:18px;">لا توجد مهام في هذا القسم حالياً.</div>`;
+        return;
+      }
 
-      container.innerHTML = filtered.map((task) => {
+      container.innerHTML = allTasks.map((task) => {
+        if (task.type === "user_ad") {
+          const alreadyDone = state.completedUserAdIds.includes(task.id);
+          return `
+            <div class="task-card">
+              <div class="task-top">
+                <span class="task-type type-user-ad">${task.typeLabel}</span>
+                <span class="reward-badge">+${task.points} نقطة</span>
+              </div>
+              <h3 class="task-title">${escapeHtml(task.title)}</h3>
+              <p class="task-desc">${escapeHtml(task.desc)}</p>
+              <div class="task-actions">
+                <button class="btn primary sm" ${alreadyDone ? "disabled" : ""} onclick="openTaskModal('${task.id}')">
+                  ${alreadyDone ? "تمت الزيارة مسبقاً" : "زيارة الصفحة وبدء العد"}
+                </button>
+                <span style="font-size:0.8rem; color:var(--muted);">
+                  الزيارات المتبقية: ${task.remainingViews} / ${task.totalViews}
+                </span>
+              </div>
+            </div>
+          `;
+        }
+
         const usedToday = state.dailyCounts[task.id] || 0;
         const remaining = Math.max(0, task.dailyLimit - usedToday);
-        const typeClass =
-          task.type === "video" ? "type-video" :
-          task.type === "link" ? "type-link" : "type-review";
+        const typeClass = task.type === "video" ? "type-video" : "type-link";
 
         return `
           <div class="task-card">
             <div class="task-top">
               <span class="task-type ${typeClass}">${task.typeLabel}</span>
-              <span class="reward-badge">+$${task.reward.toFixed(3)}</span>
+              <span class="reward-badge">+${task.points} نقطة</span>
             </div>
             <h3 class="task-title">${escapeHtml(task.title)}</h3>
             <p class="task-desc">${escapeHtml(task.desc)}</p>
@@ -647,25 +893,34 @@
     function renderHistory() {
       const container = document.getElementById("historyContainer");
       if (!state.history.length) {
-        container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:16px;">لم يتم تنفيذ أي مهمة بعد.</div>`;
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.86rem; text-align:center; padding:16px;">لا توجد عمليات مسجلة بعد.</div>`;
         return;
       }
 
       container.innerHTML = state.history.slice().reverse().map((item) => {
+        const isSpent = item.pointsDelta < 0;
+        const isTopup = item.status === "topup";
         const isApproved = item.status === "approved";
+        const tagClass = isSpent
+          ? "status-spent"
+          : (isTopup ? "status-topup" : (isApproved ? "status-approved" : "status-pending"));
+        const tagLabel = isSpent
+          ? "مخصومة لنشر إعلان"
+          : (isTopup ? "شحن رصيد" : (isApproved ? "مؤكدة" : "قيد المراجعة"));
+        const deltaText = item.pointsDelta > 0 ? `+${item.pointsDelta} نقطة` : `${item.pointsDelta} نقطة`;
+        const deltaColor = isSpent ? "#d8b4fe" : (isTopup ? "#93c5fd" : "#34d399");
+
         return `
           <div class="history-item">
             <div>
               <div style="font-weight:700;">${escapeHtml(item.title)}</div>
               <div style="font-size:0.78rem; color:var(--muted);">
-                ${escapeHtml(item.time)} ${item.proof ? `— إثبات: ${escapeHtml(item.proof)}` : ""}
+                ${escapeHtml(item.time)} ${item.proof ? `— ${escapeHtml(item.proof)}` : ""}
               </div>
             </div>
             <div style="text-align:left;">
-              <div style="font-weight:800; color:#34d399; font-family:monospace;">+$${item.reward.toFixed(3)}</div>
-              <span class="status-tag ${isApproved ? "status-approved" : "status-pending"}">
-                ${isApproved ? "مؤكدة" : "قيد المراجعة"}
-              </span>
+              <div style="font-weight:800; color:${deltaColor}; font-family:monospace;">${deltaText}</div>
+              <span class="status-tag ${tagClass}">${tagLabel}</span>
             </div>
           </div>
         `;
@@ -673,22 +928,31 @@
     }
 
     function openTaskModal(taskId) {
-      const task = TASKS_DATA.find((t) => t.id === taskId);
+      const task = getAllAvailableTasks().find((t) => t.id === taskId);
       if (!task) return;
 
       activeTask = task;
       document.getElementById("modalTaskTitle").textContent = task.title;
       document.getElementById("modalTaskDesc").textContent = task.desc;
 
-      const videoSec = document.getElementById("videoTaskSection");
+      const timedSec = document.getElementById("timedTaskSection");
       const proofSec = document.getElementById("proofTaskSection");
-      videoSec.style.display = "none";
+      const extWrap = document.getElementById("timedExternalLinkWrap");
+      timedSec.style.display = "none";
       proofSec.style.display = "none";
-      clearInterval(videoInterval);
+      extWrap.style.display = "none";
+      clearInterval(countdownInterval);
 
-      if (task.type === "video") {
-        videoSec.style.display = "block";
-        startVideoCountdown(task.durationSec || 15);
+      if (task.type === "video" || task.type === "user_ad") {
+        timedSec.style.display = "block";
+        if (task.type === "user_ad" && task.targetUrl) {
+          extWrap.style.display = "block";
+          document.getElementById("timedExternalLink").href = task.targetUrl;
+          document.getElementById("timedBoxTitle").textContent = "عدّاد زيارة صفحة المشترك";
+        } else {
+          document.getElementById("timedBoxTitle").textContent = "معاينة مشغل الإعلان الفيديو";
+        }
+        startCountdown(task.durationSec || 15);
       } else {
         proofSec.style.display = "block";
         document.getElementById("externalTaskLink").href = task.targetUrl || "#";
@@ -700,65 +964,77 @@
     }
 
     function closeTaskModal() {
-      clearInterval(videoInterval);
+      clearInterval(countdownInterval);
       activeTask = null;
       document.getElementById("taskModal").classList.remove("open");
     }
 
-    function startVideoCountdown(seconds) {
+    function startCountdown(seconds) {
       let left = seconds;
       const badge = document.getElementById("videoTimerBadge");
-      const btn = document.getElementById("claimVideoBtn");
+      const btn = document.getElementById("claimTimedBtn");
 
       btn.disabled = true;
       btn.textContent = "انتظر انتهاء العد التنازلي...";
       badge.textContent = `الوقت المتبقي: ${left} ثانية`;
 
-      videoInterval = setInterval(() => {
-        if (document.hidden) return; // إيقاف العد إذا غادر المستخدم التبويب
+      countdownInterval = setInterval(() => {
+        if (document.hidden) return;
         left--;
         if (left > 0) {
           badge.textContent = `الوقت المتبقي: ${left} ثانية`;
         } else {
-          clearInterval(videoInterval);
-          badge.textContent = "اكتملت مدة المشاهدة بنجاح";
+          clearInterval(countdownInterval);
+          badge.textContent = "اكتملت المدة المطلوبة بنجاح";
           btn.disabled = false;
-          btn.textContent = `تأكيد المشاهدة وإضافة +$${activeTask.reward.toFixed(3)}`;
+          btn.textContent = `تأكيد وإضافة +${activeTask.points} نقطة`;
         }
       }, 1000);
     }
 
-    function completeVideoTask() {
-      if (!activeTask || activeTask.type !== "video") return;
+    function completeTimedTask() {
+      if (!activeTask) return;
 
-      state.confirmed += activeTask.reward;
-      state.dailyCounts[activeTask.id] = (state.dailyCounts[activeTask.id] || 0) + 1;
+      if (activeTask.type === "user_ad") {
+        const adObj = state.userAds.find((a) => a.id === activeTask.id);
+        if (!adObj || adObj.remainingViews <= 0) return;
+        adObj.remainingViews -= 1;
+        if (!state.completedUserAdIds.includes(adObj.id)) {
+          state.completedUserAdIds.push(adObj.id);
+        }
+      } else {
+        state.dailyCounts[activeTask.id] = (state.dailyCounts[activeTask.id] || 0) + 1;
+      }
+
+      state.confirmedPoints += activeTask.points;
+      state.completedCount += 1;
       state.history.push({
         title: activeTask.title,
-        reward: activeTask.reward,
+        pointsDelta: activeTask.points,
         status: "approved",
-        proof: "مشاهدة مكتملة",
+        proof: "مكتملة",
         time: new Date().toLocaleTimeString("ar-IQ")
       });
 
       saveState();
       updateDashboard();
       closeTaskModal();
-      showToast("تمت إضافة مكافأة الفيديو إلى رصيدك المؤكد");
+      showToast(`تمت إضافة +${activeTask.points} نقطة إلى رصيدك المؤكد`);
     }
 
     function submitProofTask() {
       if (!activeTask) return;
       const proof = document.getElementById("proofCodeInput").value.trim();
       if (proof.length < 3) {
-        return showToast("أدخل رمز تحقق أو إثباتاً واضحاً (3 أحرف على الأقل)");
+        return showToast("أدخل رمز تحقق واضحاً (3 أحرف على الأقل)");
       }
 
-      state.pending += activeTask.reward;
+      state.pendingPoints += activeTask.points;
+      state.completedCount += 1;
       state.dailyCounts[activeTask.id] = (state.dailyCounts[activeTask.id] || 0) + 1;
       state.history.push({
         title: activeTask.title,
-        reward: activeTask.reward,
+        pointsDelta: activeTask.points,
         status: "pending",
         proof,
         time: new Date().toLocaleTimeString("ar-IQ")
@@ -767,7 +1043,7 @@
       saveState();
       updateDashboard();
       closeTaskModal();
-      showToast("تم إرسال الإثبات وإضافة المكافأة إلى الرصيد قيد المراجعة");
+      showToast("تم إرسال الإثبات وإضافة النقاط إلى قيد المراجعة");
     }
 
     function createWithdrawRequest() {
@@ -775,20 +1051,20 @@
       const method = document.getElementById("payoutMethodSelect").value;
       const address = document.getElementById("payoutAddressInput").value.trim();
 
-      if (state.confirmed < MIN_WITHDRAW) {
-        return showToast(`الرصيد المؤكد أقل من الحد الأدنى للسحب ($${MIN_WITHDRAW.toFixed(3)})`);
+      if (state.confirmedPoints < MIN_WITHDRAW_POINTS) {
+        return showToast(`الرصيد المؤكد أقل من الحد الأدنى للسحب (${MIN_WITHDRAW_POINTS} نقطة)`);
       }
       if (!name || !address) {
         return showToast("أدخل الاسم ورقم/عنوان المحفظة أولاً");
       }
 
       const summary = [
-        "=== طلب سحب أرباح (مشروع 4) ===",
+        "=== طلب سحب نقاط (مشروع 4) ===",
         `الاسم: ${name}`,
         `الوسيلة: ${method}`,
         `المحفظة/الحساب: ${address}`,
-        `المبلغ المؤكد: $${state.confirmed.toFixed(3)}`,
-        `عدد المهام المنجزة: ${state.history.length}`,
+        `النقاط المؤكدة: ${state.confirmedPoints} نقطة`,
+        `المهام المنجزة: ${state.completedCount}`,
         `التاريخ: ${new Date().toLocaleString("ar-IQ")}`
       ].join("\n");
 
@@ -805,14 +1081,19 @@
 
     function resetDemoData() {
       state = {
-        confirmed: 0,
-        pending: 0,
+        confirmedPoints: 100,
+        pendingPoints: 0,
+        completedCount: 0,
         history: [],
         dailyCounts: {},
+        userAds: [],
+        completedUserAdIds: [],
         lastDate: new Date().toISOString().slice(0, 10)
       };
       saveState();
       updateDashboard();
+      updateTopupPricePreview();
+      updateAdCostPreview();
       document.getElementById("withdrawOutputBox").style.display = "none";
       showToast("تمت إعادة ضبط بيانات الجلسة");
     }
@@ -825,6 +1106,8 @@
     }
 
     loadState();
+    updateTopupPricePreview();
+    updateAdCostPreview();
     updateDashboard();
   </script>
 </body>
