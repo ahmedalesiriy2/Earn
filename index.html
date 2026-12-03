@@ -82,12 +82,12 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 12px;
       margin-bottom: 20px;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 1024px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
@@ -105,7 +105,7 @@
     }
 
     .stat-val {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -113,6 +113,7 @@
     .stat-val.green { color: #34d399; }
     .stat-val.amber { color: #fbbf24; }
     .stat-val.blue { color: #60a5fa; }
+    .stat-val.purple { color: #c084fc; }
 
     .main-grid {
       display: grid;
@@ -336,6 +337,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .history-list {
@@ -371,6 +374,7 @@
     .status-spent { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
     .status-topup { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
     .status-refund { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .status-commission { background: rgba(192, 132, 252, 0.2); color: #e9d5ff; }
 
     .lock-banner {
       background: rgba(239, 68, 68, 0.12);
@@ -487,7 +491,11 @@
     <!-- ملخص النقاط والإنجاز (خاص بصاحب الحساب) -->
     <section class="stats-grid" id="ownerStatsSection">
       <div class="stat-card">
-        <div class="stat-label">رصيد النقاط المؤكدة (خاص بالمالك)</div>
+        <div class="stat-label">رصيد حسابك (عمولة 5%)</div>
+        <div class="stat-val purple" id="ownerCommissionPoints">0 نقطة</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">رصيد النقاط المؤكدة</div>
         <div class="stat-val green" id="confirmedPoints">0 نقطة</div>
       </div>
       <div class="stat-card">
@@ -521,7 +529,7 @@
           <div class="task-list" id="tasksContainer"></div>
 
           <div class="notice-box">
-            ملاحظة: الحد الأدنى لعدد الزوار لأي إعلان يضيفه المشترك هو <strong>10 زوار فما فوق</strong> (بتكلفة 10 نقاط لكل زائر)، ويمكنك إخفاء رصيدك أو قفل الجلسة في أي وقت.
+            ملاحظة: الحد الأدنى لعدد الزوار لأي إعلان يضيفه المشترك هو <strong>10 زوار فما فوق</strong> (10 نقاط لكل زائر)، وعند إضافة أي إعلان يتم خصم <strong>5%</strong> من التكلفة وإضافتها إلى <strong>حسابك</strong>.
           </div>
         </section>
 
@@ -634,6 +642,7 @@
           <div class="cost-box">
             <span>التكلفة الإجمالية للنشر (10 نقاط / زائر):</span>
             <strong id="adTotalCostLabel">100 نقطة</strong>
+            <span style="font-size:0.8rem; color:#e9d5ff;">عمولة حسابك (5%): <strong id="adCommissionLabel">5 نقاط</strong></span>
           </div>
 
           <button class="btn primary" style="width:100%;" onclick="publishSubscriberAdPage()">
@@ -738,11 +747,12 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "project4_tasks_ads_points_v6";
+    const STORAGE_KEY = "project4_tasks_ads_points_v7";
     const MIN_WITHDRAW_POINTS = 1000;
     const POINTS_PER_DOLLAR = 1000;
     const AD_COST_PER_VIEW = 10;
     const MIN_AD_VISITORS = 10;
+    const OWNER_COMMISSION_RATE = 0.05;
 
     const SYSTEM_TASKS = [
       {
@@ -780,6 +790,7 @@
     ];
 
     let state = {
+      ownerCommissionPoints: 0,
       confirmedPoints: 100,
       pendingPoints: 0,
       completedCount: 0,
@@ -914,11 +925,17 @@
       return AD_COST_PER_VIEW;
     }
 
+    function calcFivePercentCommission(totalCost) {
+      return Math.max(1, Math.round(totalCost * OWNER_COMMISSION_RATE));
+    }
+
     function updateAdCostPreview() {
       const rawViews = Number(document.getElementById("adViewsInput").value);
       const views = Math.max(MIN_AD_VISITORS, Math.min(500, isNaN(rawViews) ? MIN_AD_VISITORS : rawViews));
       const total = getAdCostPerView() * views;
+      const commission = calcFivePercentCommission(total);
       document.getElementById("adTotalCostLabel").textContent = `${total} نقطة`;
+      document.getElementById("adCommissionLabel").textContent = `${commission} نقطة`;
     }
 
     function isValidHttpUrl(str) {
@@ -947,6 +964,7 @@
       const views = Math.min(500, rawViews);
       const costPerView = getAdCostPerView();
       const totalCost = costPerView * views;
+      const ownerCommission = calcFivePercentCommission(totalCost);
 
       if (state.confirmedPoints < totalCost) {
         return showToast(`نقاطك المؤكدة غير كافية (المطلوب ${totalCost} نقطة)`);
@@ -969,13 +987,23 @@
       };
 
       state.confirmedPoints -= totalCost;
+      state.ownerCommissionPoints += ownerCommission;
       state.userAds.unshift(newAd);
+
+      const nowTime = new Date().toLocaleTimeString("ar-IQ");
       state.history.push({
         title: `نشر صفحة إعلانية: ${title}`,
         pointsDelta: -totalCost,
         status: "spent",
         proof: `${views} زائر × 10 نقاط`,
-        time: new Date().toLocaleTimeString("ar-IQ")
+        time: nowTime
+      });
+      state.history.push({
+        title: `عمولة 5% من إضافة إعلان: ${title}`,
+        pointsDelta: ownerCommission,
+        status: "commission",
+        proof: `مضافة إلى حسابك (5% من ${totalCost})`,
+        time: nowTime
       });
 
       saveState();
@@ -984,7 +1012,7 @@
       document.getElementById("adUrlInput").value = "";
       document.getElementById("adViewsInput").value = String(MIN_AD_VISITORS);
       updateAdCostPreview();
-      showToast(`تم نشر الصفحة الإعلانية (${views} زوار) وخصم ${totalCost} نقطة`);
+      showToast(`تم نشر الإعلان وخصم ${totalCost} نقطة وإضافة +${ownerCommission} نقطة (5%) إلى حسابك`);
     }
 
     function togglePauseUserAd(adId) {
@@ -1042,6 +1070,7 @@
     function updateDashboard() {
       const activeUserAds = getActiveUserAds();
       document.getElementById("togglePrivacyBtn").textContent = state.hideBalances ? "👁 إظهار الرصيد" : "👁 إخفاء الرصيد";
+      document.getElementById("ownerCommissionPoints").textContent = formatPointsDisplay(state.ownerCommissionPoints);
       document.getElementById("confirmedPoints").textContent = formatPointsDisplay(state.confirmedPoints);
       document.getElementById("pendingPoints").textContent = formatPointsDisplay(state.pendingPoints);
       document.getElementById("completedCount").textContent = String(state.completedCount);
@@ -1165,6 +1194,7 @@
         const isRefund = item.status === "refund";
         const isTopup = item.status === "topup";
         const isApproved = item.status === "approved";
+        const isCommission = item.status === "commission";
 
         let tagClass = "status-pending";
         let tagLabel = "قيد المراجعة";
@@ -1174,6 +1204,10 @@
           tagClass = "status-spent";
           tagLabel = "مخصومة لنشر إعلان";
           deltaColor = "#d8b4fe";
+        } else if (isCommission) {
+          tagClass = "status-commission";
+          tagLabel = "عمولة حسابك 5%";
+          deltaColor = "#e9d5ff";
         } else if (isRefund) {
           tagClass = "status-refund";
           tagLabel = "مسترجعة من حذف إعلان";
@@ -1345,6 +1379,7 @@
         `الوسيلة: ${method}`,
         `المحفظة/الحساب: ${address}`,
         `النقاط المؤكدة: ${state.confirmedPoints} نقطة`,
+        `رصيد عمولات حسابك: ${state.ownerCommissionPoints} نقطة`,
         `المهام المنجزة: ${state.completedCount}`,
         `التاريخ: ${new Date().toLocaleString("ar-IQ")}`
       ].join("\n");
@@ -1362,6 +1397,7 @@
 
     function resetDemoData() {
       state = {
+        ownerCommissionPoints: 0,
         confirmedPoints: 100,
         pendingPoints: 0,
         completedCount: 0,
